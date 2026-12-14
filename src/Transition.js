@@ -447,6 +447,9 @@ Transition.propTypes = {
 
   /**
    * Show the component; triggers the enter or exit states
+   *
+   * For direct children of a `<TransitionGroup>`, the group controls this
+   * prop as children are added or removed. You do not need to set it yourself.
    */
   in: PropTypes.bool,
 
