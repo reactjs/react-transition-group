@@ -527,10 +527,49 @@ Transition.propTypes = {
    * **Note**: when `nodeRef` prop is passed, `node` is not passed, so `done` is being passed as the first argument.
    *
    * ```jsx
-   * addEndListener={(node, done) => {
-   *   // use the css transitionend event to mark the finish of a transition
-   *   node.addEventListener('transitionend', done, false);
-   * }}
+   * import React, { useRef } from 'react';
+   * import { Transition } from 'react-transition-group';
+   *
+   * export function Fade({ show }) {
+   *   const nodeRef = useRef(null);
+   *   const doneRef = useRef(null);
+   *
+   *   function completeTransition() {
+   *     const done = doneRef.current;
+   *     doneRef.current = null;
+   *     if (done) done();
+   *   }
+   *
+   *   return (
+   *     <Transition
+   *       nodeRef={nodeRef}
+   *       in={show}
+   *       timeout={150}
+   *       addEndListener={(done) => {
+   *         doneRef.current = done;
+   *       }}
+   *       onEntered={() => { doneRef.current = null; }}
+   *       onExited={() => { doneRef.current = null; }}
+   *     >
+   *       {(state) => (
+   *         <div
+   *           ref={nodeRef}
+   *           onTransitionEnd={(event) => {
+   *             if (event.target === event.currentTarget && event.propertyName === 'opacity') {
+   *               completeTransition();
+   *             }
+   *           }}
+   *           style={{
+   *             opacity: state === 'entering' || state === 'entered' ? 1 : 0,
+   *             transition: 'opacity 120ms',
+   *           }}
+   *         >
+   *           <span>Content</span>
+   *         </div>
+   *       )}
+   *     </Transition>
+   *   );
+   * }
    * ```
    */
   addEndListener: PropTypes.func,
